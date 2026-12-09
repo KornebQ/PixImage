@@ -3,6 +3,8 @@
 Turn any picture into a mosaic of letters, digits and geometric shapes.
 Each element takes the color of the image beneath it, so together they rebuild the original picture.
 
+**Live demo: https://kornebq.github.io/PixImage/**
+
 **English** · [Українська](#українська)
 
 ![PixImage — English interface](docs/screenshot-en.jpg)
@@ -45,6 +47,8 @@ PixImage перетворює будь-яке зображення на моза
 Кожен елемент набуває кольору зображення під ним, тож разом вони відтворюють оригінал.
 
 ![PixImage — український інтерфейс](docs/screenshot-uk.jpg)
+
+Онлайн-версія: **https://kornebq.github.io/PixImage/**
 
 ### Можливості
 
