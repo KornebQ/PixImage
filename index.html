@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixImage — pictures made of symbols</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23B6FF1A'/%3E%3Ccircle cx='11' cy='11' r='3.5' fill='%230E0F13'/%3E%3Crect x='17.5' y='7.5' width='7' height='7' rx='1.5' fill='%230E0F13'/%3E%3Cpath d='M11 17.5l4 7H7z' fill='%230E0F13'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --acid: #B6FF1A; --text: #ECEEF3; --muted: #9AA1B2; --soft: #C7CCD8; --line: rgba(182,255,26,.12); --field: #0E0F13; --field-line: #2E323D; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--text); font: 14px Inter, system-ui, sans-serif;
+    background-color: #0B0D0A;
+    background-image:
+      radial-gradient(900px 600px at 8% -10%, rgba(182,255,26,.22), transparent 60%),
+      radial-gradient(800px 600px at 100% 30%, rgba(0,229,160,.16), transparent 60%),
+      radial-gradient(700px 500px at 40% 115%, rgba(120,255,60,.14), transparent 65%),
+      linear-gradient(160deg, #0F140B 0%, #0B0D0A 55%, #08110E 100%);
+    background-attachment: fixed;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:disabled { cursor: default; opacity: .4; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--acid); outline-offset: 2px; }
+  .glass { background: rgba(18,22,16,.72); backdrop-filter: blur(14px); border: 1px solid var(--line); }
+  .cap { color: var(--muted); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; }
+  .grotesk { font-family: 'Space Grotesk', sans-serif; }
+
+  .brand { display: flex; align-items: center; gap: 12px; padding: 4px 4px 6px; }
+  .brand > div { flex: 1; min-width: 0; }
+  .brand > .lang { flex: none; }
+  .lang { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--field); border: 1px solid var(--field-line); }
+  .lang button { height: 30px; min-width: 38px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-weight: 600; font-size: 12px; }
+  .lang button[aria-pressed="true"] { background: #25330A; color: #E6FFB0; }
+  .btn-ghost { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--acid); background: #25330A; color: #E6FFB0; font-weight: 500; transition: background .15s; }
+  .btn-ghost:not(:disabled):hover { background: #33470D; }
+
+  .layout { display: flex; flex-wrap: wrap; gap: 24px; padding: 24px 28px; align-items: flex-start; }
+  aside { flex: 1 1 300px; max-width: 340px; display: flex; flex-direction: column; gap: 14px; }
+  .settings { display: flex; flex-direction: column; gap: 14px; }
+  .card { border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+
+  .drop { display: flex; flex-direction: column; gap: 10px; border-radius: 12px; transition: outline-color .15s; outline: 2px solid transparent; outline-offset: 6px; }
+  .drop.over { outline-color: var(--acid); }
+  .thumb { display: block; width: 100%; height: auto; border-radius: 8px; background: #20232C; }
+  div.thumb { aspect-ratio: 16 / 10; }
+  .drop .info { min-width: 0; }
+  /* loaded file: name on the left (cut with …), resolution on the right */
+  .drop .info.loaded { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .drop .info.loaded .name { flex: 1; min-width: 0; }
+  .drop .info.loaded #fsize { flex: none; }
+  .drop .name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .btn-small { height: 44px; padding: 0 12px; border-radius: 10px; border: 0; background: #20232C; font-weight: 500; font-size: 13px; }
+
+  .text-in { height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--field-line); background: var(--field); color: var(--text);
+    font: 500 16px 'Space Grotesk', sans-serif; letter-spacing: .12em; }
+  .shapes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .pill { height: 44px; border-radius: 10px; font-size: 18px; border: 1px solid var(--field-line); background: var(--field); color: var(--muted); }
+  .pill[aria-pressed="true"] { border-color: var(--acid); background: #25330A; color: #E6FFB0; }
+
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--field); border: 1px solid var(--field-line); }
+  .seg button { height: 38px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 500; }
+  .seg button[aria-pressed="true"] { background: #25330A; color: #E6FFB0; box-shadow: inset 0 0 0 1px var(--acid); }
+  .hint { color: var(--muted); font-size: 12px; margin-top: -6px; }
+  .slider { display: flex; flex-direction: column; gap: 8px; }
+  .slider > span { display: flex; justify-content: space-between; color: var(--soft); }
+  .num { display: flex; align-items: center; gap: 4px; color: var(--muted); }
+  .num input { width: 72px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--field-line); background: var(--field); color: var(--acid); font: 500 13px Inter, sans-serif; text-align: right; -moz-appearance: textfield; appearance: textfield; }
+  .num input::-webkit-inner-spin-button, .num input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=range] { width: 100%; margin: 0; accent-color: var(--acid); }
+  .row { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: var(--soft); }
+  .row input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--acid); }
+  .swatches { display: flex; gap: 8px; align-items: center; }
+  .sw { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #3A3F4D; padding: 0; }
+  .sw[aria-pressed="true"] { border-color: var(--acid); box-shadow: 0 0 0 3px rgba(182,255,26,.3); }
+  .checker { background: repeating-conic-gradient(#3A3F4D 0 25%, #20232C 0 50%) 0 0 / 12px 12px; }
+  .sw.checker { background-size: 10px 10px; }
+  .sw-custom { position: relative; overflow: hidden; background: conic-gradient(#ff4d4d, #ffd34d, #4dff88, #4dc3ff, #a64dff, #ff4d4d); }
+  .sw-custom input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+  .actions { display: flex; gap: 8px; }
+  .btn-main { flex: 1; height: 52px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 14px; border: 0;
+    background: var(--acid); color: #0E0F13; font-weight: 600; font-size: 15px; }
+  .btn-main.busy { background: #2A3A0C; color: #E6FFB0; opacity: 1; }
+  .btn-stop { width: 52px; height: 52px; border-radius: 14px; border: 1px solid var(--field-line); background: #171920; display: flex; align-items: center; justify-content: center; }
+
+  main { flex: 999 1 560px; min-width: 0; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; }
+  .bar-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 12px 14px 12px 18px; }
+  .bar-top > div { display: flex; align-items: center; gap: 12px; }
+  .progress { height: 3px; background: #20232C; }
+  .progress div { height: 3px; width: 0; background: var(--acid); transition: width .1s linear; }
+  .stage { padding: 18px; position: relative; overflow: hidden; }
+  .stage canvas { transform-origin: 0 0; }
+  .stage.zoomed canvas { cursor: grab; }
+  .stage.zoomed canvas:active { cursor: grabbing; }
+  .zoom { position: absolute; right: 34px; top: 34px; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 999px;
+    background: rgba(14,15,19,.82); backdrop-filter: blur(10px); border: 1px solid var(--field-line); color: var(--acid); font-weight: 600; font-size: 13px; }
+  .zoom button { height: 28px; padding: 0 10px; border-radius: 999px; border: 0; background: #20232C; color: var(--text); font-size: 12px; }
+  .stage canvas { display: block; width: 100%; height: auto; max-height: calc(100vh - 220px); object-fit: contain; }
+  .empty { aspect-ratio: 16 / 10; border-radius: 12px; border: 1px dashed #343846; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--muted); text-align: center; padding: 24px; }
+  .chip { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px 0 12px; border-radius: 999px;
+    background: rgba(14,15,19,.82); border: 1px solid var(--field-line); white-space: nowrap; }
+  .chip b { font-weight: 600; }
+  .chip .m { color: var(--muted); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--acid); animation: pulse 1.4s ease-in-out infinite; }
+  .spin { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 50% { opacity: .45; } }
+  [hidden] { display: none !important; }
+
+  /* Desktop: the page itself never scrolls; only the settings sidebar does, the result fits the window. */
+  @media (min-width: 900px) {
+    body { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+    .layout { flex: 1; min-height: 0; flex-wrap: nowrap; align-items: stretch; }
+    aside { flex: 0 0 340px; max-width: 340px; min-width: 0; min-height: 0; } /* fixed width: long content must not widen it */
+    /* only the settings scroll; the Generate button below stays put */
+    .settings { flex: 1; min-height: 0; overflow-y: auto; margin: -4px; padding: 4px; scrollbar-width: thin; scrollbar-color: #343846 transparent; }
+    main { min-height: 0; }
+    .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+    .stage canvas { width: auto; height: auto; max-width: 100%; max-height: 100%; }
+    .empty { width: 100%; height: 100%; aspect-ratio: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <aside>
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#B6FF1A"/><circle cx="11" cy="11" r="3.5" fill="#0E0F13"/><rect x="17.5" y="7.5" width="7" height="7" rx="1.5" fill="#0E0F13"/><path d="M11 17.5l4 7H7z" fill="#0E0F13"/><text x="21" y="24.5" font-size="9" font-weight="700" text-anchor="middle" fill="#0E0F13" font-family="Space Grotesk, sans-serif">A</text></svg>
+      <div>
+        <div class="grotesk" style="font-weight:600;font-size:18px;letter-spacing:-.01em">PixImage</div>
+        <div style="color:var(--muted);font-size:12px" data-i18n="tagline"></div>
+      </div>
+      <div class="lang" id="lang" role="group" data-i18n-aria="language">
+        <button data-lang="en" aria-pressed="false">EN</button>
+        <button data-lang="uk" aria-pressed="false">UA</button>
+      </div>
+    </div>
+    <div class="settings">
+    <section class="card glass">
+      <div class="cap" data-i18n="image"></div>
+      <div class="drop" id="drop">
+        <img class="thumb" id="thumb" alt="" hidden>
+        <div class="thumb" id="thumbEmpty"></div>
+        <div class="info" id="info">
+          <div class="name" id="fname"></div>
+          <div style="color:var(--muted);font-size:12px" id="fsize"></div>
+        </div>
+        <button class="btn-small" id="pick"></button>
+        <input type="file" id="file" accept="image/*" hidden>
+      </div>
+    </section>
+
+    <section class="card glass">
+      <label style="display:flex;flex-direction:column;gap:8px">
+        <span class="cap" data-i18n="symbols"></span>
+        <input type="text" class="text-in" id="chars" value="ABC123">
+      </label>
+      <div class="cap" data-i18n="shapes"></div>
+      <div class="shapes" id="shapes">
+        <button class="pill" data-shape="circle" aria-pressed="true" data-i18n-aria="circle">●</button>
+        <button class="pill" data-shape="square" aria-pressed="true" data-i18n-aria="square">■</button>
+        <button class="pill" data-shape="triangle" aria-pressed="false" data-i18n-aria="triangle">▲</button>
+        <button class="pill" data-shape="star" aria-pressed="false" data-i18n-aria="star">★</button>
+      </div>
+    </section>
+
+    <section class="card glass" style="gap:14px">
+      <div class="cap" data-i18n="colors"></div>
+      <div class="seg" id="colorSeg">
+        <button data-color="color" aria-pressed="true" data-i18n="color"></button>
+        <button data-color="bw" aria-pressed="false" data-i18n="bw"></button>
+      </div>
+      <div class="cap" data-i18n="layout"></div>
+      <div class="seg" id="layoutSeg">
+        <button data-layout="random" aria-pressed="true" data-i18n="random"></button>
+        <button data-layout="grid" aria-pressed="false" data-i18n="grid"></button>
+      </div>
+      <div class="slider"><span><label for="minV" data-i18n="minSize"></label><span class="num"><input type="number" id="minV" min="1" step="1">px</span></span><input type="range" id="min" min="2" max="80" value="6" data-i18n-aria="minSize"></div>
+      <div class="slider"><span><label for="maxV" id="maxLabel"></label><span class="num"><input type="number" id="maxV" min="1" step="1">px</span></span><input type="range" id="max" min="2" max="120" value="18"></div>
+      <div class="slider" id="densRow"><span><label for="densV" data-i18n="density"></label><span class="num"><input type="number" id="densV" min="0.1" step="0.1">×</span></span><input type="range" id="dens" min="0.2" max="5" step="0.1" value="1.5" data-i18n-aria="density"></div>
+      <div class="slider" id="gapRow" hidden><span><label for="gapV" data-i18n="gap"></label><span class="num"><input type="number" id="gapV" min="0" step="1">px</span></span><input type="range" id="gap" min="0" max="40" value="2" data-i18n-aria="gap"></div>
+      <div class="slider"><span><label for="widthV" data-i18n="width"></label><span class="num"><input type="number" id="widthV" min="50" max="8000" step="10">px</span></span><input type="range" id="width" min="300" max="3000" step="50" value="1200" data-i18n-aria="width"></div>
+      <label class="row"><span data-i18n="rotate"></span> <input type="checkbox" id="rotate" checked></label>
+      <div class="row">
+        <span data-i18n="background"></span>
+        <div class="swatches" id="swatches">
+          <button class="sw checker" data-bg="transparent" aria-pressed="false" data-i18n-aria="bgTransparent"></button>
+          <button class="sw" style="background:#000000" data-bg="#000000" aria-pressed="true" data-i18n-aria="bgBlack"></button>
+          <button class="sw" style="background:#FFFFFF" data-bg="#FFFFFF" aria-pressed="false" data-i18n-aria="bgWhite"></button>
+          <label class="sw sw-custom" aria-pressed="false" id="customSw" data-i18n-title="bgCustom"><input type="color" id="customBg" value="#1a1a1a" data-i18n-aria="bgCustom"></label>
+        </div>
+      </div>
+    </section>
+
+    </div>
+
+    <div class="actions">
+      <button class="btn-main" id="gen" disabled>
+        <svg id="genIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
+        <svg id="spinIcon" class="spin" hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9"/></svg>
+        <span id="genLabel"></span>
+      </button>
+      <button class="btn-stop" id="stop" hidden data-i18n-aria="stop">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <main class="glass">
+    <div class="bar-top">
+      <div>
+        <div class="grotesk" style="font-weight:600;font-size:16px" data-i18n="result"></div>
+        <div style="color:var(--muted);font-size:13px" id="meta"></div>
+      </div>
+      <div>
+        <div class="chip" id="chip" hidden role="status" aria-live="polite"></div>
+        <button class="btn-ghost" id="save" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+          <span data-i18n="download"></span>
+        </button>
+      </div>
+    </div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="stage">
+      <div class="empty" id="empty">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>
+        <div data-i18n="empty"></div>
+      </div>
+      <canvas id="out" hidden></canvas>
+      <div class="zoom" id="zoomBox" hidden><span id="zoomV">100%</span><button id="zoomReset" data-i18n="reset"></button></div>
+    </div>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// ---- translations: English and Ukrainian ----
+const STR = {
+  en: {
+    title: 'PixImage — pictures made of symbols', tagline: 'Art from symbols and shapes', language: 'Language',
+    image: 'Image', noFile: 'No file selected', dropHint: 'Drag here, browse or paste with Ctrl+V',
+    notImage: 'This is not an image', openFailed: 'Could not open the file', clipboard: 'From clipboard',
+    browse: 'Browse', replace: 'Replace',
+    symbols: 'Symbols', shapes: 'Shapes', circle: 'Circle', square: 'Square', triangle: 'Triangle', star: 'Star',
+    colors: 'Colors', color: 'Color', bw: 'Black & white',
+    layout: 'Layout', random: 'Random', grid: 'Grid',
+    minSize: 'Min size', maxSize: 'Max size', cellSize: 'Cell size', density: 'Density', gap: 'Cell gap', width: 'Output width',
+    rotate: 'Random rotation', background: 'Background',
+    bgTransparent: 'Transparent background', bgBlack: 'Black background', bgWhite: 'White background',
+    bgCustom: 'Custom background color',
+    generate: 'Generate', generating: 'Generating… {pct}%', stop: 'Stop generating',
+    result: 'Result', download: 'Download PNG', empty: 'Load an image on the left — the result will appear here', reset: 'Reset',
+    busy: 'Generating · {pct}%', done: 'Done', stopped: 'Stopped', needElems: 'Add symbols or turn on shapes',
+    elements: { one: '{n} element', other: '{n} elements' },
+  },
+  uk: {
+    title: 'PixImage — зображення із символів', tagline: 'Зображення із символів і фігур', language: 'Мова',
+    image: 'Зображення', noFile: 'Файл не вибрано', dropHint: 'Перетягніть сюди, оберіть або вставте Ctrl+V',
+    notImage: 'Це не зображення', openFailed: 'Не вдалося відкрити файл', clipboard: 'З буфера обміну',
+    browse: 'Обрати', replace: 'Замінити',
+    symbols: 'Символи', shapes: 'Фігури', circle: 'Коло', square: 'Квадрат', triangle: 'Трикутник', star: 'Зірка',
+    colors: 'Кольори', color: 'Кольорове', bw: 'Чорно-біле',
+    layout: 'Розташування', random: 'Випадково', grid: 'Сітка',
+    minSize: 'Мін. розмір', maxSize: 'Макс. розмір', cellSize: 'Розмір клітинки', density: 'Щільність', gap: 'Відступ між клітинками', width: 'Ширина результату',
+    rotate: 'Випадковий поворот', background: 'Фон',
+    bgTransparent: 'Прозорий фон', bgBlack: 'Чорний фон', bgWhite: 'Білий фон',
+    bgCustom: 'Свій колір фону',
+    generate: 'Згенерувати', generating: 'Генерація… {pct}%', stop: 'Зупинити генерацію',
+    result: 'Результат', download: 'Завантажити PNG', empty: 'Завантажте зображення ліворуч — результат з’явиться тут', reset: 'Скинути',
+    busy: 'Генерація · {pct}%', done: 'Готово', stopped: 'Зупинено', needElems: 'Додайте символи або увімкніть фігури',
+    elements: { one: '{n} елемент', few: '{n} елементи', many: '{n} елементів', other: '{n} елемента' },
+  },
+};
+// storage can be unavailable (private mode, sandboxed pages): the language then just isn't remembered
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const saved = store.get('piximage-lang');
+let lang = STR[saved] ? saved : (navigator.languages || [navigator.language]).some(l => /^uk/i.test(l)) ? 'uk' : 'en';
+const locale = () => lang === 'uk' ? 'uk-UA' : 'en-US';
+const t = (key, vars = {}) => STR[lang][key].replace(/\{(\w+)\}/g, (_, k) => vars[k]);
+const fmt = n => n.toLocaleString(locale());
+const elements = n => { const f = STR[lang].elements; return (f[new Intl.PluralRules(locale()).select(n)] || f.other).replace('{n}', fmt(n)); };
+
+// dynamic texts remember what they show, so switching language can redraw them
+let fileInfo = null;   // { clipboard, name, w, h } or { error: key }
+let metaInfo = null;   // { w, h } or { error: key }
+let lastUi = null;     // arguments of the last ui() call
+function renderFile() {
+  const ok = fileInfo && !fileInfo.error;
+  $('info').classList.toggle('loaded', !!ok);
+  $('fname').textContent = ok ? (fileInfo.clipboard ? t('clipboard') : fileInfo.name) : t('noFile');
+  $('fsize').textContent = !fileInfo ? t('dropHint') : fileInfo.error ? t(fileInfo.error) : `${fileInfo.w} × ${fileInfo.h}`;
+  $('pick').textContent = img ? t('replace') : t('browse');
+}
+function renderMeta() { $('meta').textContent = !metaInfo ? '' : metaInfo.error ? t(metaInfo.error) : `${metaInfo.w} × ${metaInfo.h}`; }
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.title = t('title');
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+  document.querySelectorAll('[data-i18n-title]').forEach(el => el.title = t(el.dataset.i18nTitle));
+  document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  updateLayoutLabels(); renderFile(); renderMeta();
+  if (lastUi) ui(...lastUi); else $('genLabel').textContent = t('generate');
+}
+$('lang').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  lang = b.dataset.lang; store.set('piximage-lang', lang); applyLang();
+});
+const out = $('out'), ctx = out.getContext('2d');
+let img = null, bg = '#000000', job = 0; // job: id of the current run, bumping it cancels the old one
+
+// each slider is paired with a number field; either one can be edited
+for (const id of ['min', 'max', 'dens', 'gap', 'width']) {
+  const r = $(id), num = $(id + 'V');
+  r.addEventListener('input', () => num.value = r.value);
+  num.addEventListener('change', () => {
+    let v = +num.value;
+    if (!num.value || !isFinite(v)) { num.value = r.value; return; }
+    v = Math.max(+num.min, num.max ? Math.min(+num.max, v) : v);
+    if (v > +r.max) r.max = v; // typed past the slider's end → stretch the slider
+    if (v < +r.min) r.min = v;
+    r.value = v; num.value = v;
+    r.dispatchEvent(new Event('input'));
+  });
+  num.value = r.value;
+}
+const follow = (r, v) => { if (v > +r.max) r.max = v; r.value = v; r.dispatchEvent(new Event('input')); };
+$('min').addEventListener('input', () => { if (+$('max').value < +$('min').value) follow($('max'), $('min').value); });
+$('max').addEventListener('input', () => { if (+$('min').value > +$('max').value) follow($('min'), $('max').value); });
+
+// shape toggles
+$('shapes').addEventListener('click', e => {
+  const b = e.target.closest('.pill');
+  if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+});
+
+// layout: random scatter or pixel grid
+// colors: as in the image, or black & white
+const isBW = () => document.querySelector('[data-color="bw"]').getAttribute('aria-pressed') === 'true';
+$('colorSeg').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) document.querySelectorAll('#colorSeg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+
+const isGrid = () => document.querySelector('[data-layout="grid"]').getAttribute('aria-pressed') === 'true';
+$('layoutSeg').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  document.querySelectorAll('#layoutSeg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  updateLayoutLabels();
+});
+function updateLayoutLabels() {
+  $('densRow').hidden = isGrid(); // grid: one element per cell, density has no meaning
+  $('gapRow').hidden = !isGrid();
+  const label = t(isGrid() ? 'cellSize' : 'maxSize');
+  $('maxLabel').textContent = label; $('max').setAttribute('aria-label', label);
+}
+
+// background swatches
+function setBg(color, btn) {
+  bg = color;
+  document.querySelectorAll('.sw').forEach(s => s.setAttribute('aria-pressed', s === btn));
+}
+$('swatches').addEventListener('click', e => { const b = e.target.closest('.sw[data-bg]'); if (b) setBg(b.dataset.bg, b); });
+$('customBg').addEventListener('input', e => { $('customSw').style.background = e.target.value; setBg(e.target.value, $('customSw')); });
+
+// loading the image
+function load(f) {
+  if (!f || !f.type.startsWith('image/')) { fileInfo = { error: 'notImage' }; renderFile(); return; }
+  const i = new Image();
+  i.onload = () => {
+    img = i;
+    $('thumb').src = i.src; $('thumb').hidden = false; $('thumbEmpty').hidden = true;
+    fileInfo = { clipboard: !!f.fromClipboard, name: f.name, w: i.naturalWidth, h: i.naturalHeight };
+    renderFile();
+    $('gen').disabled = false;
+    generate();
+  };
+  i.onerror = () => { fileInfo = { error: 'openFailed' }; renderFile(); };
+  i.src = URL.createObjectURL(f);
+}
+$('pick').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', e => load(e.target.files[0]));
+const drop = $('drop');
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); load(e.dataTransfer.files[0]); });
+// Ctrl+V anywhere on the page: take an image from the clipboard (kept in memory only, nothing is saved to disk)
+document.addEventListener('paste', e => {
+  const item = [...e.clipboardData.items].find(i => i.kind === 'file' && i.type.startsWith('image/'));
+  if (!item) return; // plain text paste (e.g. into the symbols field) works as usual
+  e.preventDefault();
+  const f = item.getAsFile();
+  f.fromClipboard = true; // shown as "From clipboard" in the current language
+  load(f);
+});
+
+const shapes = {
+  circle(s) { ctx.beginPath(); ctx.arc(0, 0, s / 2, 0, Math.PI * 2); ctx.fill(); },
+  square(s) { ctx.fillRect(-s / 2, -s / 2, s, s); },
+  triangle(s) { ctx.beginPath(); ctx.moveTo(0, -s / 2); ctx.lineTo(s / 2, s / 2); ctx.lineTo(-s / 2, s / 2); ctx.fill(); },
+  star(s) {
+    ctx.beginPath();
+    for (let k = 0; k < 10; k++) {
+      const r = k % 2 ? s / 4.5 : s / 2, a = k * Math.PI / 5 - Math.PI / 2;
+      ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.fill();
+  },
+};
+
+// UI states: busy (with progress 0..1), done, stopped
+const svgCheck = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B6FF1A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function ui(state, drawn, total) {
+  lastUi = [state, drawn, total];
+  const busy = state === 'busy', pct = Math.round(drawn / Math.max(1, total) * 100);
+  $('gen').disabled = busy; $('gen').classList.toggle('busy', busy);
+  $('genIcon').hidden = busy; $('spinIcon').hidden = !busy;
+  $('genLabel').textContent = busy ? t('generating', { pct }) : t('generate');
+  $('stop').hidden = !busy;
+  $('save').disabled = busy;
+  $('bar').style.width = pct + '%';
+  $('chip').hidden = false;
+  $('chip').innerHTML =
+    busy ? `<span class="dot"></span><b>${t('busy', { pct })}</b><span class="m">${fmt(drawn)} / ${fmt(total)}</span>`
+    : state === 'done' ? `${svgCheck}<b>${t('done')}</b><span class="m">${elements(total)}</span>`
+    : `<b>${t('stopped')}</b><span class="m">${fmt(drawn)} / ${fmt(total)}</span>`;
+}
+
+function generate() {
+  const elems = [
+    ...[...$('chars').value.replace(/\s/g, '')], // spread keeps emoji/surrogate pairs whole
+    ...[...document.querySelectorAll('.pill[aria-pressed="true"]')].map(b => b.dataset.shape),
+  ];
+  if (!img) return;
+  if (!elems.length) { metaInfo = { error: 'needElems' }; renderMeta(); return; }
+
+  const run = ++job;
+  const min = +$('min').value, max = Math.max(min, +$('max').value);
+  const W = +$('width').value, H = Math.round(W * img.naturalHeight / img.naturalWidth);
+  out.width = W; out.height = H;
+  out.hidden = false; $('empty').hidden = true;
+  resetZoom();
+  if (bg !== 'transparent') { ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); } // resizing the canvas already cleared it
+
+  const grid = isGrid();
+  // Downscaled copy: each of its pixels is the average color of one area of the output
+  // (a min×min patch for random layout, exactly one cell for the grid).
+  const pitch = max + (grid ? +$('gap').value : 0); // grid step: cell plus the gap after it
+  const sw = grid ? Math.ceil(W / pitch) : Math.max(1, Math.round(W / min));
+  const sh = grid ? Math.ceil(H / pitch) : Math.max(1, Math.round(H / min));
+  const sc = document.createElement('canvas'); sc.width = sw; sc.height = sh;
+  const sctx = sc.getContext('2d', { willReadFrequently: true });
+  sctx.drawImage(img, 0, 0, sw, sh);
+  const px = sctx.getImageData(0, 0, sw, sh).data;
+  if (isBW()) for (let i = 0; i < px.length; i += 4) { // perceived brightness (Rec. 601 luma)
+    px[i] = px[i + 1] = px[i + 2] = Math.round(0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]);
+  }
+
+  const avg = (min + max) / 2;
+  const total = grid ? sw * sh : Math.round(+$('dens').value * W * H / (avg * avg));
+  // Grid: visit cells in shuffled order so the picture still appears randomly while drawing.
+  const order = grid ? Uint32Array.from({ length: total }, (_, k) => k) : null;
+  for (let k = total - 1; grid && k > 0; k--) { const j = Math.random() * (k + 1) | 0; [order[k], order[j]] = [order[j], order[k]]; }
+  const rotate = $('rotate').checked;
+  metaInfo = { w: W, h: H }; renderMeta();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+  let n = 0;
+  const step = () => {
+    if (run !== job) return; // cancelled or superseded
+    const end = performance.now() + 14; // ~one frame of work, keeps the page responsive
+    while (n < total && performance.now() < end) {
+      for (let k = 0; k < 200 && n < total; k++, n++) {
+        let x, y, i;
+        if (grid) {
+          const cell = order[n], cx = cell % sw, cy = cell / sw | 0;
+          x = cx * pitch + max / 2; y = cy * pitch + max / 2; i = cell * 4;
+        } else {
+          x = Math.random() * W; y = Math.random() * H;
+          i = (Math.min(sh - 1, y / H * sh | 0) * sw + Math.min(sw - 1, x / W * sw | 0)) * 4;
+        }
+        if (px[i + 3] < 10) continue; // transparent pixel → leave background
+        const s = min + Math.random() * (max - min);
+        const el = elems[Math.random() * elems.length | 0];
+        ctx.save();
+        ctx.translate(x, y);
+        if (rotate) ctx.rotate(Math.random() * Math.PI * 2);
+        ctx.fillStyle = `rgba(${px[i]},${px[i + 1]},${px[i + 2]},${px[i + 3] / 255})`;
+        if (shapes[el]) shapes[el](s);
+        else { ctx.font = `600 ${s * 1.3}px "Space Grotesk", sans-serif`; ctx.fillText(el, 0, 0); }
+        ctx.restore();
+      }
+    }
+    if (n < total) { ui('busy', n, total); requestAnimationFrame(step); }
+    else ui('done', total, total);
+  };
+  ui('busy', 0, total);
+  requestAnimationFrame(step);
+
+  $('stop').onclick = () => { job++; ui('stopped', n, total); };
+}
+
+// zoom with the mouse wheel towards the cursor, drag to pan, double-click to reset
+let zoom = 1, tx = 0, ty = 0, drag = null;
+const stage = document.querySelector('.stage');
+function applyZoom() {
+  out.style.transform = zoom === 1 ? '' : `translate(${tx}px, ${ty}px) scale(${zoom})`;
+  stage.classList.toggle('zoomed', zoom > 1);
+  $('zoomBox').hidden = zoom === 1;
+  $('zoomV').textContent = Math.round(zoom * 100) + '%';
+}
+function resetZoom() { zoom = 1; tx = ty = 0; applyZoom(); }
+stage.addEventListener('wheel', e => {
+  if (out.hidden) return;
+  e.preventDefault();
+  const r = out.getBoundingClientRect();
+  const px = (e.clientX - r.left) / zoom, py = (e.clientY - r.top) / zoom; // cursor point in unzoomed canvas coords
+  const z = Math.min(20, Math.max(1, zoom * Math.exp(-e.deltaY * 0.0015)));
+  if (z === 1) return resetZoom();
+  tx += px * (zoom - z); ty += py * (zoom - z); zoom = z;
+  applyZoom();
+}, { passive: false });
+out.addEventListener('pointerdown', e => {
+  if (zoom === 1) return;
+  drag = { x: e.clientX - tx, y: e.clientY - ty };
+  out.setPointerCapture(e.pointerId);
+});
+out.addEventListener('pointermove', e => { if (drag) { tx = e.clientX - drag.x; ty = e.clientY - drag.y; applyZoom(); } });
+out.addEventListener('pointerup', () => drag = null);
+out.addEventListener('dblclick', resetZoom);
+$('zoomReset').addEventListener('click', resetZoom);
+
+$('gen').addEventListener('click', generate);
+applyLang();
+$('save').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.download = 'piximage.png';
+  a.href = out.toDataURL('image/png');
+  a.click();
+});
+</script>
+</body>
+</html>
