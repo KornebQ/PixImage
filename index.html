@@ -56,12 +56,14 @@
   .text-in { height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--field-line); background: var(--field); color: var(--text);
     font: 500 16px 'Space Grotesk', sans-serif; letter-spacing: .12em; }
   .shapes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  .pill { height: 44px; border-radius: 10px; font-size: 18px; border: 1px solid var(--field-line); background: var(--field); color: var(--muted); }
+  .pill { height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 18px; border: 1px solid var(--field-line); background: var(--field); color: var(--muted); }
   .pill[aria-pressed="true"] { border-color: var(--acid); background: #25330A; color: #E6FFB0; }
 
   .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--field); border: 1px solid var(--field-line); }
   .seg button { height: 38px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 500; }
   .seg button[aria-pressed="true"] { background: #25330A; color: #E6FFB0; box-shadow: inset 0 0 0 1px var(--acid); }
+  .seg.ratio { grid-template-columns: repeat(4, 1fr); }
+  .seg.ratio button:first-child { grid-column: 1 / -1; }
   .hint { color: var(--muted); font-size: 12px; margin-top: -6px; }
   .slider { display: flex; flex-direction: column; gap: 8px; }
   .slider > span { display: flex; justify-content: space-between; color: var(--soft); }
@@ -185,15 +187,20 @@
         <input type="text" class="text-in" id="chars" value="ABC123">
       </label>
       <div class="cap" data-i18n="shapes"></div>
-      <div class="shapes" id="shapes">
-        <button class="pill" data-shape="circle" aria-pressed="true" data-i18n-aria="circle">●</button>
-        <button class="pill" data-shape="square" aria-pressed="true" data-i18n-aria="square">■</button>
-        <button class="pill" data-shape="triangle" aria-pressed="false" data-i18n-aria="triangle">▲</button>
-        <button class="pill" data-shape="star" aria-pressed="false" data-i18n-aria="star">★</button>
-      </div>
+      <div class="shapes" id="shapes"></div>
     </section>
 
     <section class="card glass" style="gap:14px">
+      <div class="cap" data-i18n="ratio"></div>
+      <div class="seg ratio" id="ratioSeg">
+        <button data-ratio="0" aria-pressed="true" data-i18n="original"></button>
+        <button data-ratio="0.5625" aria-pressed="false" data-i18n-title="ratioStory">9:16</button>
+        <button data-ratio="0.8" aria-pressed="false" data-i18n-title="ratioPost">4:5</button>
+        <button data-ratio="1" aria-pressed="false" data-i18n-title="ratioSquare">1:1</button>
+        <button data-ratio="1.7778" aria-pressed="false" data-i18n-title="ratioWide">16:9</button>
+      </div>
+      <div class="hint" data-i18n="ratioHint"></div>
+      <div class="slider"><span><label for="widthV" data-i18n="width"></label><span class="num"><input type="number" id="widthV" min="50" max="8000" step="10">px</span></span><input type="range" id="width" min="300" max="3000" step="50" value="1200" data-i18n-aria="width"></div>
       <div class="cap" data-i18n="colors"></div>
       <div class="seg" id="colorSeg">
         <button data-color="color" aria-pressed="true" data-i18n="color"></button>
@@ -207,8 +214,9 @@
       <div class="slider"><span><label for="minV" data-i18n="minSize"></label><span class="num"><input type="number" id="minV" min="1" step="1">px</span></span><input type="range" id="min" min="2" max="80" value="6" data-i18n-aria="minSize"></div>
       <div class="slider"><span><label for="maxV" id="maxLabel"></label><span class="num"><input type="number" id="maxV" min="1" step="1">px</span></span><input type="range" id="max" min="2" max="120" value="18"></div>
       <div class="slider" id="densRow"><span><label for="densV" data-i18n="density"></label><span class="num"><input type="number" id="densV" min="0.1" step="0.1">×</span></span><input type="range" id="dens" min="0.2" max="5" step="0.1" value="1.5" data-i18n-aria="density"></div>
+      <div class="slider" id="spanRow" hidden><span><label for="spanV" data-i18n="span"></label><span class="num"><input type="number" id="spanV" min="1" step="1">×</span></span><input type="range" id="span" min="1" max="6" value="1" data-i18n-aria="span"></div>
+      <div class="hint" id="spanHint" data-i18n="spanHint" hidden></div>
       <div class="slider" id="gapRow" hidden><span><label for="gapV" data-i18n="gap"></label><span class="num"><input type="number" id="gapV" min="0" step="1">px</span></span><input type="range" id="gap" min="0" max="40" value="2" data-i18n-aria="gap"></div>
-      <div class="slider"><span><label for="widthV" data-i18n="width"></label><span class="num"><input type="number" id="widthV" min="50" max="8000" step="10">px</span></span><input type="range" id="width" min="300" max="3000" step="50" value="1200" data-i18n-aria="width"></div>
       <div class="slider"><span><label for="durV" data-i18n="animLength"></label><span class="num"><input type="number" id="durV" min="0" max="120" step="1"><span data-i18n="sec"></span></span></span><input type="range" id="dur" min="0" max="30" step="1" value="0" data-i18n-aria="animLength"></div>
       <div class="hint" data-i18n="animHint"></div>
       <label class="row"><span data-i18n="rotate"></span> <input type="checkbox" id="rotate" checked></label>
@@ -302,9 +310,14 @@ const STR = {
     notImage: 'This is not an image', openFailed: 'Could not open the file', clipboard: 'From clipboard',
     browse: 'Browse', replace: 'Replace',
     symbols: 'Symbols', shapes: 'Shapes', circle: 'Circle', square: 'Square', triangle: 'Triangle', star: 'Star',
+    box: 'Frame', corner: 'Corner', ring: 'Ring', diamond: 'Diamond', plus: 'Plus', cross: 'Cross', asterisk: 'Asterisk', hexagon: 'Hexagon',
+    flower: 'Flower', clover: 'Clover', dots: 'Four dots', rings: 'Four rings', checker: 'Checker', target: 'Target', sparkle: 'Sparkle', halves: 'Half circles',
+    pinwheel: 'Pinwheel', chevrons: 'Chevrons', leaf: 'Leaf', arch: 'Arch',
     colors: 'Colors', color: 'Color', bw: 'Black & white',
+    ratio: 'Aspect ratio', original: 'Original', ratioStory: 'Stories, Reels, TikTok', ratioPost: 'Feed post', ratioSquare: 'Square post', ratioWide: 'YouTube, widescreen',
+    ratioHint: '9:16 — Stories, Reels, TikTok · 4:5 — posts. The photo is cropped from the center',
     layout: 'Layout', random: 'Random', grid: 'Grid',
-    minSize: 'Min size', maxSize: 'Max size', cellSize: 'Cell size', density: 'Density', gap: 'Cell gap', width: 'Output width', animLength: 'Animation length', sec: 's', animHint: '0 s — no video. More — each generation is also saved as a video',
+    minSize: 'Min size', maxSize: 'Max size', cellSize: 'Cell size', density: 'Density', gap: 'Cell gap', span: 'Scale blocks', spanHint: '1 — one element per cell. 3 — some elements take 2×2 or 3×3 cells', width: 'Max output size', animLength: 'Animation length', sec: 's', animHint: '0 s — no video. More — each generation is also saved as a video',
     rotate: 'Random rotation', background: 'Background',
     bgTransparent: 'Transparent background', bgBlack: 'Black background', bgWhite: 'White background',
     bgCustom: 'Custom background color',
@@ -322,9 +335,14 @@ const STR = {
     notImage: 'Це не зображення', openFailed: 'Не вдалося відкрити файл', clipboard: 'З буфера обміну',
     browse: 'Обрати', replace: 'Замінити',
     symbols: 'Символи', shapes: 'Фігури', circle: 'Коло', square: 'Квадрат', triangle: 'Трикутник', star: 'Зірка',
+    box: 'Рамка', corner: 'Кут', ring: 'Кільце', diamond: 'Ромб', plus: 'Плюс', cross: 'Хрест', asterisk: 'Зірочка', hexagon: 'Шестикутник',
+    flower: 'Квітка', clover: 'Конюшина', dots: 'Чотири крапки', rings: 'Чотири кільця', checker: 'Шахи', target: 'Мішень', sparkle: 'Іскра', halves: 'Півкола',
+    pinwheel: 'Вертушка', chevrons: 'Шеврони', leaf: 'Листок', arch: 'Арка',
     colors: 'Кольори', color: 'Кольорове', bw: 'Чорно-біле',
+    ratio: 'Співвідношення сторін', original: 'Оригінал', ratioStory: 'Сторіс, Reels, TikTok', ratioPost: 'Пост у стрічці', ratioSquare: 'Квадратний пост', ratioWide: 'YouTube, широкий екран',
+    ratioHint: '9:16 — сторіс, Reels, TikTok · 4:5 — пости. Фото обрізається від центру',
     layout: 'Розташування', random: 'Випадково', grid: 'Сітка',
-    minSize: 'Мін. розмір', maxSize: 'Макс. розмір', cellSize: 'Розмір клітинки', density: 'Щільність', gap: 'Відступ між клітинками', width: 'Ширина результату', animLength: 'Тривалість анімації', sec: 'с', animHint: '0 с — без відео. Більше — кожна генерація також записується у відео',
+    minSize: 'Мін. розмір', maxSize: 'Макс. розмір', cellSize: 'Розмір клітинки', density: 'Щільність', gap: 'Відступ між клітинками', span: 'Масштаб блоків', spanHint: '1 — один елемент на клітинку. 3 — деякі елементи займають 2×2 або 3×3 клітинки', width: 'Макс. розмір результату', animLength: 'Тривалість анімації', sec: 'с', animHint: '0 с — без відео. Більше — кожна генерація також записується у відео',
     rotate: 'Випадковий поворот', background: 'Фон',
     bgTransparent: 'Прозорий фон', bgBlack: 'Чорний фон', bgWhite: 'Білий фон',
     bgCustom: 'Свій колір фону',
@@ -377,7 +395,7 @@ const out = $('out'), ctx = out.getContext('2d');
 let img = null, bg = '#000000', job = 0; // job: id of the current run, bumping it cancels the old one
 
 // each slider is paired with a number field; either one can be edited
-for (const id of ['min', 'max', 'dens', 'gap', 'width', 'dur']) {
+for (const id of ['min', 'max', 'dens', 'span', 'gap', 'width', 'dur']) {
   const r = $(id), num = $(id + 'V');
   r.addEventListener('input', () => num.value = r.value);
   num.addEventListener('change', () => {
@@ -403,6 +421,12 @@ $('shapes').addEventListener('click', e => {
 
 // layout: random scatter or pixel grid
 // colors: as in the image, or black & white
+// output aspect ratio (width / height); 0 keeps the photo's own shape, otherwise the photo is cropped to fill it
+const ratio = () => +document.querySelector('#ratioSeg [aria-pressed="true"]').dataset.ratio;
+$('ratioSeg').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) document.querySelectorAll('#ratioSeg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
 const isBW = () => document.querySelector('[data-color="bw"]').getAttribute('aria-pressed') === 'true';
 $('colorSeg').addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -418,7 +442,7 @@ $('layoutSeg').addEventListener('click', e => {
 });
 function updateLayoutLabels() {
   $('densRow').hidden = isGrid(); // grid: one element per cell, density has no meaning
-  $('gapRow').hidden = !isGrid();
+  $('gapRow').hidden = $('spanRow').hidden = $('spanHint').hidden = !isGrid();
   const label = t(isGrid() ? 'cellSize' : 'maxSize');
   $('maxLabel').textContent = label; $('max').setAttribute('aria-label', label);
 }
@@ -463,19 +487,51 @@ document.addEventListener('paste', e => {
   load(f);
 });
 
-const shapes = {
-  circle(s) { ctx.beginPath(); ctx.arc(0, 0, s / 2, 0, Math.PI * 2); ctx.fill(); },
-  square(s) { ctx.fillRect(-s / 2, -s / 2, s, s); },
-  triangle(s) { ctx.beginPath(); ctx.moveTo(0, -s / 2); ctx.lineTo(s / 2, s / 2); ctx.lineTo(-s / 2, s / 2); ctx.fill(); },
-  star(s) {
-    ctx.beginPath();
-    for (let k = 0; k < 10; k++) {
-      const r = k % 2 ? s / 4.5 : s / 2, a = k * Math.PI / 5 - Math.PI / 2;
-      ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-    }
-    ctx.fill();
-  },
+// Shapes are SVG paths in a 100×100 box centered on 0 ('evenodd' cuts holes); to add one, add a line here and its name to STR
+const circ = (x, y, r) => `M${x + r} ${y}A${r} ${r} 0 1 1 ${x - r} ${y}A${r} ${r} 0 1 1 ${x + r} ${y}Z`;
+const poly = pts => 'M' + pts.map(p => p.map(v => +v.toFixed(2)).join(' ')).join('L') + 'Z';
+const turn = (pts, deg) => { const a = deg * Math.PI / 180, c = Math.cos(a), n = Math.sin(a); return pts.map(([x, y]) => [x * c - y * n, x * n + y * c]); };
+const PLUS = [[-16, -50], [16, -50], [16, -16], [50, -16], [50, 16], [16, 16], [16, 50], [-16, 50], [-16, 16], [-50, 16], [-50, -16], [-16, -16]];
+const BAR = [[-50, -10], [50, -10], [50, 10], [-50, 10]];
+const star = [...Array(10)].map((_, k) => { const r = k % 2 ? 22 : 50, a = k * Math.PI / 5 - Math.PI / 2; return [Math.cos(a) * r, Math.sin(a) * r]; });
+const SHAPES = {
+  circle: circ(0, 0, 50),
+  square: 'M-50-50H50V50H-50Z',
+  triangle: 'M0-50L50 50H-50Z',
+  star: poly(star),
+  box: ['evenodd', 'M-50-50H50V50H-50ZM-26-26V26H26V-26Z'],
+  corner: 'M-50-50H50V50Z',
+  ring: ['evenodd', circ(0, 0, 50) + circ(0, 0, 26)],
+  diamond: 'M0-50L50 0L0 50L-50 0Z',
+  plus: poly(PLUS),
+  cross: poly(turn(PLUS, 45).map(([x, y]) => [x * .72, y * .72])),
+  asterisk: [0, 45, 90, 135].map(d => poly(turn(BAR, d))).join(''),
+  hexagon: poly([...Array(6)].map((_, k) => [Math.cos(k * Math.PI / 3) * 50, Math.sin(k * Math.PI / 3) * 50])),
+  flower: circ(0, 0, 30) + [...Array(8)].map((_, k) => circ(Math.cos(k * Math.PI / 4) * 32, Math.sin(k * Math.PI / 4) * 32, 18)).join(''),
+  clover: circ(0, -24, 26) + circ(24, 0, 26) + circ(0, 24, 26) + circ(-24, 0, 26),
+  dots: circ(-25, -25, 22) + circ(25, -25, 22) + circ(-25, 25, 22) + circ(25, 25, 22),
+  rings: ['evenodd', [[-25, -25], [25, -25], [-25, 25], [25, 25]].map(([x, y]) => circ(x, y, 24) + circ(x, y, 10)).join('')],
+  checker: [[-50, -50], [16, -50], [-17, -17], [-50, 16], [16, 16]].map(([x, y]) => `M${x} ${y}h34v34h-34Z`).join(''),
+  target: ['evenodd', circ(0, 0, 50) + circ(0, 0, 37) + circ(0, 0, 24) + circ(0, 0, 11)],
+  sparkle: 'M0-50A50 50 0 0 0 50 0A50 50 0 0 0 0 50A50 50 0 0 0 -50 0A50 50 0 0 0 0-50Z',
+  halves: 'M-50-50A50 50 0 0 1 -50 50ZM50-50A50 50 0 0 0 50 50Z',
+  pinwheel: 'M-50-50H0V0ZM50-50V0H0ZM50 50H0V0ZM-50 50V0H0Z',
+  chevrons: poly([[-50, -50], [-28, -50], [2, 0], [-28, 50], [-50, 50], [-20, 0]]) + poly([[-2, -50], [20, -50], [50, 0], [20, 50], [-2, 50], [28, 0]]),
+  leaf: 'M-50 50A100 100 0 0 1 50-50A100 100 0 0 1 -50 50Z',
+  arch: 'M-50 25A50 50 0 0 1 50 25H24A24 24 0 0 0 -24 25Z',
 };
+const shapes = Object.fromEntries(Object.entries(SHAPES).map(([name, v]) => {
+  const [rule, d] = Array.isArray(v) ? v : ['nonzero', v], path = new Path2D(d);
+  return [name, s => { ctx.scale(s / 100, s / 100); ctx.fill(path, rule); }];
+}));
+$('shapes').append(...Object.entries(SHAPES).map(([name, v], i) => {
+  const [rule, d] = Array.isArray(v) ? v : ['nonzero', v];
+  const b = document.createElement('button');
+  b.className = 'pill'; b.dataset.shape = name; b.dataset.i18nAria = name;
+  b.setAttribute('aria-pressed', i < 2); // circle and square are on by default
+  b.innerHTML = `<svg width="20" height="20" viewBox="-50 -50 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="${rule}" d="${d}"/></svg>`;
+  return b;
+}));
 
 // UI states: busy (with progress 0..1), done, stopped
 const svgCheck = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B6FF1A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -513,7 +569,10 @@ function generate() {
   const endRun = () => { snapshot(); if (pending === resolveRun) pending = null; resolveRun(); };
   dropVideo();
   const min = +$('min').value, max = Math.max(min, +$('max').value);
-  const W = +$('width').value, H = Math.round(W * img.naturalHeight / img.naturalWidth);
+  const nw = img.naturalWidth, nh = img.naturalHeight, r = ratio() || nw / nh;
+  const side = +$('width').value; // the longer side of the result
+  const W = r >= 1 ? side : Math.round(side * r), H = r >= 1 ? Math.round(side / r) : side;
+  const cw = Math.min(nw, nh * r), ch = cw / r; // centered crop of the photo with the output's shape
   out.width = W; out.height = H;
   out.hidden = false; $('empty').hidden = true;
   resetZoom();
@@ -528,7 +587,7 @@ function generate() {
   const sh = grid ? Math.ceil(H / pitch) : Math.max(1, Math.round(H / min));
   const sc = document.createElement('canvas'); sc.width = sw; sc.height = sh;
   const sctx = sc.getContext('2d', { willReadFrequently: true });
-  sctx.drawImage(img, 0, 0, sw, sh);
+  sctx.drawImage(img, (nw - cw) / 2, (nh - ch) / 2, cw, ch, 0, 0, sw, sh);
   const px = sctx.getImageData(0, 0, sw, sh).data;
   if (isBW()) for (let i = 0; i < px.length; i += 4) { // perceived brightness (Rec. 601 luma)
     px[i] = px[i + 1] = px[i + 2] = Math.round(0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]);
@@ -540,6 +599,16 @@ function generate() {
   const order = grid ? Uint32Array.from({ length: total }, (_, k) => k) : null;
   for (let k = total - 1; grid && k > 0; k--) { const j = Math.random() * (k + 1) | 0; [order[k], order[j]] = [order[j], order[k]]; }
   const rotate = $('rotate').checked;
+  // grid: an element may cover k×k cells; smaller blocks are likelier (weight 1/k²) so the picture keeps its detail
+  const gap = grid ? +$('gap').value : 0, maxSpan = grid ? +$('span').value : 1;
+  const used = grid && maxSpan > 1 ? new Uint8Array(sw * sh) : null;
+  const spanW = [...Array(maxSpan)].map((_, k) => 1 / (k + 1) ** 2), spanSum = spanW.reduce((a, b) => a + b);
+  const pickSpan = () => { let r = Math.random() * spanSum, k = 0; while ((r -= spanW[k]) > 0) k++; return k + 1; };
+  const fits = (cx, cy, k) => {
+    if (cx + k > sw || cy + k > sh) return false;
+    for (let y = cy; y < cy + k; y++) for (let x = cx; x < cx + k; x++) if (used[y * sw + x]) return false;
+    return true;
+  };
   metaInfo = record && !rec ? { error: 'noVideo' } : { w: W, h: H }; renderMeta(); // no recorder: still draw the picture
   // recording: draw in step with the clock, so the clip lasts the chosen length at any screen refresh rate
   const t0 = performance.now(), durMs = +$('dur').value * 1000;
@@ -552,21 +621,36 @@ function generate() {
     let budget = rec ? Math.ceil(total * (performance.now() - t0) / durMs) - n : Infinity;
     while (n < total && budget > 0 && (rec || performance.now() < end)) {
       for (let k = 0; k < 200 && n < total && budget > 0; k++, n++, budget--) {
-        let x, y, i;
+        let x, y, r, g, b, a, zoom = 1;
         if (grid) {
           const cell = order[n], cx = cell % sw, cy = cell / sw | 0;
-          x = cx * pitch + max / 2; y = cy * pitch + max / 2; i = cell * 4;
+          let k = 1;
+          if (used) {
+            if (used[cell]) continue; // already covered by a bigger block
+            k = pickSpan();
+            while (k > 1 && !fits(cx, cy, k)) k--;
+          }
+          const block = k * pitch - gap; // k cells plus the gaps between them
+          x = cx * pitch + block / 2; y = cy * pitch + block / 2; zoom = block / max;
+          r = g = b = a = 0;
+          for (let yy = cy; yy < cy + k; yy++) for (let xx = cx; xx < cx + k; xx++) { // alpha-weighted average color of the block
+            const j = (yy * sw + xx) * 4, w = px[j + 3];
+            if (used) used[yy * sw + xx] = 1;
+            r += px[j] * w; g += px[j + 1] * w; b += px[j + 2] * w; a += w;
+          }
+          if (a) { r /= a; g /= a; b /= a; } a /= k * k;
         } else {
           x = Math.random() * W; y = Math.random() * H;
-          i = (Math.min(sh - 1, y / H * sh | 0) * sw + Math.min(sw - 1, x / W * sw | 0)) * 4;
+          const i = (Math.min(sh - 1, y / H * sh | 0) * sw + Math.min(sw - 1, x / W * sw | 0)) * 4;
+          r = px[i]; g = px[i + 1]; b = px[i + 2]; a = px[i + 3];
         }
-        if (px[i + 3] < 10) continue; // transparent pixel → leave background
-        const s = min + Math.random() * (max - min);
+        if (a < 10) continue; // transparent → leave background
+        const s = (min + Math.random() * (max - min)) * zoom;
         const el = elems[Math.random() * elems.length | 0];
         ctx.save();
         ctx.translate(x, y);
         if (rotate) ctx.rotate(Math.random() * Math.PI * 2);
-        ctx.fillStyle = `rgba(${px[i]},${px[i + 1]},${px[i + 2]},${px[i + 3] / 255})`;
+        ctx.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${a / 255})`;
         if (shapes[el]) shapes[el](s);
         else { ctx.font = `600 ${s * 1.3}px "Space Grotesk", sans-serif`; ctx.fillText(el, 0, 0); }
         ctx.restore();

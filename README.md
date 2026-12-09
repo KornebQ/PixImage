@@ -12,15 +12,16 @@ Each element takes the color of the image beneath it, so together they rebuild t
 ## Features
 
 - Load an image by browsing, drag & drop, or pasting from the clipboard (Ctrl+V)
-- Build from your own characters (letters, digits, any symbols) and shapes: circle, square, triangle, star
+- Build from your own characters (letters, digits, any symbols) and 24 geometric shapes: circle, square, triangle, star, ring, cross, flower, target, chevrons and more
 - Color or black & white output
-- **Random** layout (scattered elements, adjustable density) or **Grid** layout (pixel-like cells with an adjustable gap)
-- Min / max element size, output width, random rotation
+- **Random** layout (scattered elements, adjustable density) or **Grid** layout (pixel-like cells with an adjustable gap; some elements can cover 2×2, 3×3 and bigger blocks of cells)
+- Min / max element size, max output size (the longer side), random rotation
 - Background: preset colors, a custom color, or transparent
 - Live progress while generating, with a Stop button
 - Zoom the result with the mouse wheel, drag to pan, double-click to reset
 - Download the result as PNG (transparency is kept)
 - Set an animation length above 0 s and every generation is also recorded as a video (MP4 or WebM, depending on the browser) ready to download
+- Aspect ratio: original, 9:16 for Stories, Reels and TikTok, 4:5 and 1:1 for posts, 16:9 for YouTube (the photo is cropped from the center)
 - Slideshow: "+" adds a new frame generated from the current photo (use Replace to give it another photo), play frames at a chosen FPS, duplicate or delete frames and save the slideshow as a video
 
   ![Slideshow in PixImage](docs/slideshow.gif)
@@ -58,15 +59,16 @@ PixImage перетворює будь-яке зображення на моза
 ### Можливості
 
 - Завантаження зображення: вибір файлу, перетягування або вставка з буфера обміну (Ctrl+V)
-- Власні символи (літери, цифри, будь-які знаки) і фігури: коло, квадрат, трикутник, зірка
+- Власні символи (літери, цифри, будь-які знаки) і 24 геометричні фігури: коло, квадрат, трикутник, зірка, кільце, хрест, квітка, мішень, шеврони та інші
 - Кольоровий або чорно-білий результат
-- Розташування **Випадково** (з регулюванням щільності) або **Сітка** (клітинки як пікселі, з відступом)
-- Мінімальний і максимальний розмір елементів, ширина результату, випадковий поворот
+- Розташування **Випадково** (з регулюванням щільності) або **Сітка** (клітинки як пікселі, з відступом; деякі елементи можуть займати блоки 2×2, 3×3 і більше)
+- Мінімальний і максимальний розмір елементів, макс. розмір результату (довша сторона), випадковий поворот
 - Фон: готові кольори, свій колір або прозорий
 - Прогрес генерації в реальному часі та кнопка зупинки
 - Масштабування результату колесом миші, перетягування, скидання подвійним кліком
 - Завантаження результату у PNG (прозорість зберігається)
 - Задайте тривалість анімації більше 0 с, і кожна генерація також записується у відео (MP4 або WebM, залежно від браузера) для завантаження
+- Співвідношення сторін: оригінал, 9:16 для сторіс, Reels і TikTok, 4:5 та 1:1 для постів, 16:9 для YouTube (фото обрізається від центру)
 - Слайдшоу: «+» додає новий кадр, згенерований із поточного фото (через «Замінити» можна дати йому інше фото), відтворюйте кадри із потрібним FPS, дублюйте чи видаляйте кадри та збережіть слайдшоу у відео
 
   ![Слайдшоу в PixImage](docs/slideshow.gif)
