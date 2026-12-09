@@ -20,6 +20,11 @@ Each element takes the color of the image beneath it, so together they rebuild t
 - Live progress while generating, with a Stop button
 - Zoom the result with the mouse wheel, drag to pan, double-click to reset
 - Download the result as PNG (transparency is kept)
+- Set an animation length above 0 s and every generation is also recorded as a video (MP4 or WebM, depending on the browser) ready to download
+- Slideshow: "+" adds a new frame generated from the current photo (use Replace to give it another photo), play frames at a chosen FPS, duplicate or delete frames and save the slideshow as a video
+
+  ![Slideshow in PixImage](docs/slideshow.gif)
+
 - Interface in English and Ukrainian
 
 Everything runs in your browser. Images are never uploaded or saved anywhere.
@@ -61,6 +66,11 @@ PixImage перетворює будь-яке зображення на моза
 - Прогрес генерації в реальному часі та кнопка зупинки
 - Масштабування результату колесом миші, перетягування, скидання подвійним кліком
 - Завантаження результату у PNG (прозорість зберігається)
+- Задайте тривалість анімації більше 0 с, і кожна генерація також записується у відео (MP4 або WebM, залежно від браузера) для завантаження
+- Слайдшоу: «+» додає новий кадр, згенерований із поточного фото (через «Замінити» можна дати йому інше фото), відтворюйте кадри із потрібним FPS, дублюйте чи видаляйте кадри та збережіть слайдшоу у відео
+
+  ![Слайдшоу в PixImage](docs/slideshow.gif)
+
 - Інтерфейс англійською та українською
 
 Усе працює у браузері. Зображення нікуди не завантажуються і не зберігаються.
