@@ -120,7 +120,10 @@
   #saveShow { justify-self: end; }
   .thumbs { display: flex; gap: 8px; justify-content: safe center; overflow-x: auto; padding: 2px; scrollbar-width: thin; scrollbar-color: #343846 transparent; }
   .thumbs button { flex: none; height: 58px; padding: 0; border: 2px solid var(--field-line); border-radius: 8px; background: var(--field); overflow: hidden; }
+  .thumbs button[draggable="true"] { cursor: grab; }
   .thumbs button[aria-current="true"] { border-color: var(--acid); box-shadow: 0 0 0 3px rgba(182,255,26,.2); }
+  .thumbs button.drop-before { box-shadow: -5px 0 0 -1px var(--acid); }
+  .thumbs button.drop-after { box-shadow: 5px 0 0 -1px var(--acid); }
   .thumbs canvas { display: block; height: 54px; width: auto; }
   @media (max-width: 700px) { .frames-bar { grid-template-columns: 1fr; justify-items: center; } #saveShow { justify-self: center; } }
   .zoom button { height: 28px; padding: 0 10px; border-radius: 999px; border: 0; background: #20232C; color: var(--text); font-size: 12px; }
@@ -324,7 +327,7 @@ const STR = {
     generate: 'Generate', generating: 'Generating… {pct}%', stop: 'Stop generating',
     result: 'Result', download: 'Download PNG', empty: 'Load an image on the left — the result will appear here', reset: 'Reset',
     frame: 'Frame {n} / {total}', frameN: 'Frame {n}', play: 'Play', pause: 'Pause', fpsLabel: 'Frames per second',
-    addFrames: 'New frame', dupFrame: 'Duplicate frame', delFrame: 'Delete frame', saveShow: 'Save slideshow',
+    addFrames: 'New frame', dupFrame: 'Duplicate frame', delFrame: 'Delete frame', saveShow: 'Save slideshow', dragHint: 'Drag to reorder (Alt+←/→)',
     dlVideo: 'Download video', recording: 'Recording · {pct}%', noVideo: 'This browser cannot record video',
     busy: 'Generating · {pct}%', done: 'Done', stopped: 'Stopped', needElems: 'Add symbols or turn on shapes',
     elements: { one: '{n} element', other: '{n} elements' },
@@ -349,7 +352,7 @@ const STR = {
     generate: 'Згенерувати', generating: 'Генерація… {pct}%', stop: 'Зупинити генерацію',
     result: 'Результат', download: 'Завантажити PNG', empty: 'Завантажте зображення ліворуч — результат з’явиться тут', reset: 'Скинути',
     frame: 'Кадр {n} / {total}', frameN: 'Кадр {n}', play: 'Відтворити', pause: 'Пауза', fpsLabel: 'Кадрів на секунду',
-    addFrames: 'Новий кадр', dupFrame: 'Дублювати кадр', delFrame: 'Видалити кадр', saveShow: 'Зберегти слайдшоу',
+    addFrames: 'Новий кадр', dupFrame: 'Дублювати кадр', delFrame: 'Видалити кадр', saveShow: 'Зберегти слайдшоу', dragHint: 'Перетягніть, щоб змінити порядок (Alt+←/→)',
     dlVideo: 'Завантажити відео', recording: 'Запис · {pct}%', noVideo: 'Цей браузер не вміє записувати відео',
     busy: 'Генерація · {pct}%', done: 'Готово', stopped: 'Зупинено', needElems: 'Додайте символи або увімкніть фігури',
     elements: { one: '{n} елемент', few: '{n} елементи', many: '{n} елементів', other: '{n} елемента' },
@@ -718,6 +721,15 @@ function snapshot() { // keep the picture on screen as the selected frame's resu
   c.getContext('2d').drawImage(out, 0, 0);
   f.pic = c; makeThumb(f); renderFrames();
 }
+let dragFrom = -1;
+function moveFrame(from, to) {
+  if (from === to || isBusy()) return;
+  stopPlay();
+  const edited = frames[cur], onScreen = frames[shown];
+  frames.splice(to, 0, ...frames.splice(from, 1));
+  cur = frames.indexOf(edited); shown = frames.indexOf(onScreen); // selection follows the frames, not the positions
+  renderFrames();
+}
 function renderFrames() {
   $('frames').hidden = !frames.length;
   if (!frames.length) return;
@@ -729,6 +741,33 @@ function renderFrames() {
     if (!f.thumb) makeThumb(f);
     b.append(f.thumb);
     b.onclick = () => { if (!isBusy()) { stopPlay(); showFrame(i); } };
+    // reorder: drag a thumbnail, or Alt+←/→ from the keyboard
+    b.draggable = !isBusy();
+    b.title = t('dragHint');
+    b.ondragstart = e => { dragFrom = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); };
+    b.ondragover = e => {
+      if (dragFrom < 0) return;
+      e.preventDefault();
+      const r = b.getBoundingClientRect(), after = e.clientX > r.left + r.width / 2;
+      b.classList.toggle('drop-before', !after); b.classList.toggle('drop-after', after);
+    };
+    b.ondragleave = () => b.classList.remove('drop-before', 'drop-after');
+    b.ondrop = e => {
+      e.preventDefault();
+      const after = b.classList.contains('drop-after'), from = dragFrom;
+      b.classList.remove('drop-before', 'drop-after');
+      if (from < 0) return;
+      let to = i + (after ? 1 : 0); // insert position before removal
+      if (from < to) to--;
+      moveFrame(from, to);
+    };
+    b.ondragend = () => { dragFrom = -1; };
+    b.onkeydown = e => {
+      if (!e.altKey || isBusy() || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      e.preventDefault();
+      const to = i + (e.key === 'ArrowLeft' ? -1 : 1);
+      if (to >= 0 && to < frames.length) { moveFrame(i, to); $('thumbs').children[to].focus(); }
+    };
     return b;
   }));
   $('thumbs').children[shown]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -813,8 +852,8 @@ $('dupFrame').addEventListener('click', () => {
   stopPlay();
   const f = frames[cur], copy = { img: f.img, info: f.info, pic: null };
   if (f.pic) { copy.pic = document.createElement('canvas'); copy.pic.width = f.pic.width; copy.pic.height = f.pic.height; copy.pic.getContext('2d').drawImage(f.pic, 0, 0); }
-  frames.splice(cur + 1, 0, copy);
-  showFrame(cur + 1);
+  frames.push(copy); // duplicates go to the end of the slideshow
+  showFrame(frames.length - 1);
 });
 $('delFrame').addEventListener('click', () => {
   if (frames.length < 2) return;
