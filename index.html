@@ -64,6 +64,7 @@
   .seg button[aria-pressed="true"] { background: #25330A; color: #E6FFB0; box-shadow: inset 0 0 0 1px var(--acid); }
   .seg.ratio { grid-template-columns: repeat(4, 1fr); }
   .seg.ratio button:first-child { grid-column: 1 / -1; }
+  #layoutSeg { grid-template-columns: repeat(3, 1fr); }
   .hint { color: var(--muted); font-size: 12px; margin-top: -6px; }
   .slider { display: flex; flex-direction: column; gap: 8px; }
   .slider > span { display: flex; justify-content: space-between; color: var(--soft); }
@@ -185,12 +186,21 @@
     </section>
 
     <section class="card glass">
-      <label style="display:flex;flex-direction:column;gap:8px">
-        <span class="cap" data-i18n="symbols"></span>
-        <input type="text" class="text-in" id="chars" value="ABC123">
-      </label>
-      <div class="cap" data-i18n="shapes"></div>
-      <div class="shapes" id="shapes"></div>
+      <div class="cap" data-i18n="layout"></div>
+      <div class="seg" id="layoutSeg">
+        <button data-layout="random" aria-pressed="true" data-i18n="random"></button>
+        <button data-layout="grid" aria-pressed="false" data-i18n="grid"></button>
+        <button data-layout="ascii" aria-pressed="false">ASCII</button>
+      </div>
+      <div class="hint" id="asciiHint" data-i18n="asciiHint" hidden></div>
+      <div id="elemsBox" style="display:flex;flex-direction:column;gap:inherit">
+        <label style="display:flex;flex-direction:column;gap:8px">
+          <span class="cap" data-i18n="symbols"></span>
+          <input type="text" class="text-in" id="chars" value="ABC123">
+        </label>
+        <div class="cap" data-i18n="shapes"></div>
+        <div class="shapes" id="shapes"></div>
+      </div>
     </section>
 
     <section class="card glass" style="gap:14px">
@@ -209,12 +219,7 @@
         <button data-color="color" aria-pressed="true" data-i18n="color"></button>
         <button data-color="bw" aria-pressed="false" data-i18n="bw"></button>
       </div>
-      <div class="cap" data-i18n="layout"></div>
-      <div class="seg" id="layoutSeg">
-        <button data-layout="random" aria-pressed="true" data-i18n="random"></button>
-        <button data-layout="grid" aria-pressed="false" data-i18n="grid"></button>
-      </div>
-      <div class="slider"><span><label for="minV" data-i18n="minSize"></label><span class="num"><input type="number" id="minV" min="1" step="1">px</span></span><input type="range" id="min" min="2" max="80" value="6" data-i18n-aria="minSize"></div>
+      <div class="slider" id="minRow"><span><label for="minV" data-i18n="minSize"></label><span class="num"><input type="number" id="minV" min="1" step="1">px</span></span><input type="range" id="min" min="2" max="80" value="6" data-i18n-aria="minSize"></div>
       <div class="slider"><span><label for="maxV" id="maxLabel"></label><span class="num"><input type="number" id="maxV" min="1" step="1">px</span></span><input type="range" id="max" min="2" max="120" value="18"></div>
       <div class="slider" id="densRow"><span><label for="densV" data-i18n="density"></label><span class="num"><input type="number" id="densV" min="0.1" step="0.1">×</span></span><input type="range" id="dens" min="0.2" max="5" step="0.1" value="1.5" data-i18n-aria="density"></div>
       <div class="slider" id="spanRow" hidden><span><label for="spanV" data-i18n="span"></label><span class="num"><input type="number" id="spanV" min="1" step="1">×</span></span><input type="range" id="span" min="1" max="6" value="1" data-i18n-aria="span"></div>
@@ -222,7 +227,7 @@
       <div class="slider" id="gapRow" hidden><span><label for="gapV" data-i18n="gap"></label><span class="num"><input type="number" id="gapV" min="0" step="1">px</span></span><input type="range" id="gap" min="0" max="40" value="2" data-i18n-aria="gap"></div>
       <div class="slider"><span><label for="durV" data-i18n="animLength"></label><span class="num"><input type="number" id="durV" min="0" max="120" step="1"><span data-i18n="sec"></span></span></span><input type="range" id="dur" min="0" max="30" step="1" value="0" data-i18n-aria="animLength"></div>
       <div class="hint" data-i18n="animHint"></div>
-      <label class="row"><span data-i18n="rotate"></span> <input type="checkbox" id="rotate" checked></label>
+      <label class="row" id="rotateRow"><span data-i18n="rotate"></span> <input type="checkbox" id="rotate" checked></label>
       <div class="row">
         <span data-i18n="background"></span>
         <div class="swatches" id="swatches">
@@ -320,7 +325,7 @@ const STR = {
     ratio: 'Aspect ratio', original: 'Original', ratioStory: 'Stories, Reels, TikTok', ratioPost: 'Feed post', ratioSquare: 'Square post', ratioWide: 'YouTube, widescreen',
     ratioHint: '9:16 — Stories, Reels, TikTok · 4:5 — posts. The photo is cropped from the center',
     layout: 'Layout', random: 'Random', grid: 'Grid',
-    minSize: 'Min size', maxSize: 'Max size', cellSize: 'Cell size', density: 'Density', gap: 'Cell gap', span: 'Scale blocks', spanHint: '1 — one element per cell. 3 — some elements take 2×2 or 3×3 cells', width: 'Max output size', animLength: 'Animation length', sec: 's', animHint: '0 s — no video. More — each generation is also saved as a video',
+    minSize: 'Min size', maxSize: 'Max size', cellSize: 'Cell size', charSize: 'Character size', asciiHint: 'Characters “ .:-=+*#%@” are picked by the brightness of the picture', density: 'Density', gap: 'Cell gap', span: 'Scale blocks', spanHint: '1 — one element per cell. 3 — some elements take 2×2 or 3×3 cells', width: 'Max output size', animLength: 'Animation length', sec: 's', animHint: '0 s — no video. More — each generation is also saved as a video',
     rotate: 'Random rotation', background: 'Background',
     bgTransparent: 'Transparent background', bgBlack: 'Black background', bgWhite: 'White background',
     bgCustom: 'Custom background color',
@@ -345,7 +350,7 @@ const STR = {
     ratio: 'Співвідношення сторін', original: 'Оригінал', ratioStory: 'Сторіс, Reels, TikTok', ratioPost: 'Пост у стрічці', ratioSquare: 'Квадратний пост', ratioWide: 'YouTube, широкий екран',
     ratioHint: '9:16 — сторіс, Reels, TikTok · 4:5 — пости. Фото обрізається від центру',
     layout: 'Розташування', random: 'Випадково', grid: 'Сітка',
-    minSize: 'Мін. розмір', maxSize: 'Макс. розмір', cellSize: 'Розмір клітинки', density: 'Щільність', gap: 'Відступ між клітинками', span: 'Масштаб блоків', spanHint: '1 — один елемент на клітинку. 3 — деякі елементи займають 2×2 або 3×3 клітинки', width: 'Макс. розмір результату', animLength: 'Тривалість анімації', sec: 'с', animHint: '0 с — без відео. Більше — кожна генерація також записується у відео',
+    minSize: 'Мін. розмір', maxSize: 'Макс. розмір', cellSize: 'Розмір клітинки', charSize: 'Розмір символу', asciiHint: 'Символи « .:-=+*#%@» добираються за яскравістю зображення', density: 'Щільність', gap: 'Відступ між клітинками', span: 'Масштаб блоків', spanHint: '1 — один елемент на клітинку. 3 — деякі елементи займають 2×2 або 3×3 клітинки', width: 'Макс. розмір результату', animLength: 'Тривалість анімації', sec: 'с', animHint: '0 с — без відео. Більше — кожна генерація також записується у відео',
     rotate: 'Випадковий поворот', background: 'Фон',
     bgTransparent: 'Прозорий фон', bgBlack: 'Чорний фон', bgWhite: 'Білий фон',
     bgCustom: 'Свій колір фону',
@@ -436,6 +441,7 @@ $('colorSeg').addEventListener('click', e => {
   if (b) document.querySelectorAll('#colorSeg button').forEach(x => x.setAttribute('aria-pressed', x === b));
 });
 
+const isAscii = () => document.querySelector('[data-layout="ascii"]').getAttribute('aria-pressed') === 'true';
 const isGrid = () => document.querySelector('[data-layout="grid"]').getAttribute('aria-pressed') === 'true';
 $('layoutSeg').addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -444,9 +450,11 @@ $('layoutSeg').addEventListener('click', e => {
   updateLayoutLabels();
 });
 function updateLayoutLabels() {
-  $('densRow').hidden = isGrid(); // grid: one element per cell, density has no meaning
+  $('densRow').hidden = isGrid() || isAscii(); // one element per cell: density has no meaning
   $('gapRow').hidden = $('spanRow').hidden = $('spanHint').hidden = !isGrid();
-  const label = t(isGrid() ? 'cellSize' : 'maxSize');
+  $('asciiHint').hidden = !isAscii(); $('elemsBox').hidden = isAscii(); // ASCII picks its own characters
+  $('minRow').hidden = $('rotateRow').hidden = isAscii(); // ASCII: same size, upright characters
+  const label = t(isAscii() ? 'charSize' : isGrid() ? 'cellSize' : 'maxSize');
   $('maxLabel').textContent = label; $('max').setAttribute('aria-label', label);
 }
 
@@ -555,6 +563,7 @@ function ui(state, drawn, total, recording = false) {
     : `<b>${t('stopped')}</b><span class="m">${fmt(drawn)} / ${fmt(total)}</span>`;
 }
 
+const RAMP = ' .:-=+*#%@'; // ASCII characters from light to dense
 let pending = null; // resolver of the run in progress
 function generate() {
   const record = +$('dur').value > 0; // animation length above 0 → record this generation as a video
@@ -563,7 +572,7 @@ function generate() {
     ...[...document.querySelectorAll('.pill[aria-pressed="true"]')].map(b => b.dataset.shape),
   ];
   if (!img) return Promise.resolve();
-  if (!elems.length) { metaInfo = { error: 'needElems' }; renderMeta(); return Promise.resolve(); }
+  if (!elems.length && !isAscii()) { metaInfo = { error: 'needElems' }; renderMeta(); return Promise.resolve(); }
 
   const run = ++job;
   pending?.(); // a superseded run counts as finished for whoever awaits it
@@ -582,12 +591,13 @@ function generate() {
   if (bg !== 'transparent') { ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); } // resizing the canvas already cleared it
   const rec = record ? startRecording(W, H) : null;
 
-  const grid = isGrid();
+  const ascii = isAscii(), grid = isGrid() || ascii; // ASCII is a grid of monospace characters
+  const charW = max * 0.6; // monospace glyph width
   // Downscaled copy: each of its pixels is the average color of one area of the output
   // (a min×min patch for random layout, exactly one cell for the grid).
   const pitch = max + (grid ? +$('gap').value : 0); // grid step: cell plus the gap after it
-  const sw = grid ? Math.ceil(W / pitch) : Math.max(1, Math.round(W / min));
-  const sh = grid ? Math.ceil(H / pitch) : Math.max(1, Math.round(H / min));
+  const sw = ascii ? Math.ceil(W / charW) : grid ? Math.ceil(W / pitch) : Math.max(1, Math.round(W / min));
+  const sh = ascii ? Math.ceil(H / max) : grid ? Math.ceil(H / pitch) : Math.max(1, Math.round(H / min));
   const sc = document.createElement('canvas'); sc.width = sw; sc.height = sh;
   const sctx = sc.getContext('2d', { willReadFrequently: true });
   sctx.drawImage(img, (nw - cw) / 2, (nh - ch) / 2, cw, ch, 0, 0, sw, sh);
@@ -603,7 +613,8 @@ function generate() {
   for (let k = total - 1; grid && k > 0; k--) { const j = Math.random() * (k + 1) | 0; [order[k], order[j]] = [order[j], order[k]]; }
   const rotate = $('rotate').checked;
   // grid: an element may cover k×k cells; smaller blocks are likelier (weight 1/k²) so the picture keeps its detail
-  const gap = grid ? +$('gap').value : 0, maxSpan = grid ? +$('span').value : 1;
+  const gap = grid ? +$('gap').value : 0, maxSpan = isGrid() ? +$('span').value : 1;
+  const lightBg = bg !== 'transparent' && parseInt(bg.slice(1, 3), 16) * .299 + parseInt(bg.slice(3, 5), 16) * .587 + parseInt(bg.slice(5, 7), 16) * .114 > 128;
   const used = grid && maxSpan > 1 ? new Uint8Array(sw * sh) : null;
   const spanW = [...Array(maxSpan)].map((_, k) => 1 / (k + 1) ** 2), spanSum = spanW.reduce((a, b) => a + b);
   const pickSpan = () => { let r = Math.random() * spanSum, k = 0; while ((r -= spanW[k]) > 0) k++; return k + 1; };
@@ -620,6 +631,7 @@ function generate() {
   let n = 0;
   const step = () => {
     if (run !== job) return; // cancelled or superseded
+    if (ascii) ctx.font = `600 ${max}px ui-monospace, Consolas, 'Courier New', monospace`;
     const end = performance.now() + 14; // ~one frame of work, keeps the page responsive
     let budget = rec ? Math.ceil(total * (performance.now() - t0) / durMs) - n : Infinity;
     while (n < total && budget > 0 && (rec || performance.now() < end)) {
@@ -627,6 +639,18 @@ function generate() {
         let x, y, r, g, b, a, zoom = 1;
         if (grid) {
           const cell = order[n], cx = cell % sw, cy = cell / sw | 0;
+          if (ascii) {
+            const j = cell * 4;
+            r = px[j]; g = px[j + 1]; b = px[j + 2]; a = px[j + 3];
+            if (a < 10) continue;
+            // denser characters where the picture stands out from the background
+            const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            const ch = RAMP[Math.round((lightBg ? 1 - lum : lum) * (RAMP.length - 1))];
+            if (ch === ' ') continue;
+            ctx.fillStyle = `rgba(${r},${g},${b},${a / 255})`;
+            ctx.fillText(ch, (cx + .5) * charW, (cy + .5) * max);
+            continue;
+          }
           let k = 1;
           if (used) {
             if (used[cell]) continue; // already covered by a bigger block

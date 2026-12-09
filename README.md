@@ -15,6 +15,7 @@ Each element takes the color of the image beneath it, so together they rebuild t
 - Build from your own characters (letters, digits, any symbols) and 24 geometric shapes: circle, square, triangle, star, ring, cross, flower, target, chevrons and more
 - Color or black & white output
 - **Random** layout (scattered elements, adjustable density) or **Grid** layout (pixel-like cells with an adjustable gap; some elements can cover 2×2, 3×3 and bigger blocks of cells)
+- **ASCII** layout: a grid of monospace characters ` .:-=+*#%@` picked by brightness
 - Min / max element size, max output size (the longer side), random rotation
 - Background: preset colors, a custom color, or transparent
 - Live progress while generating, with a Stop button
@@ -62,6 +63,7 @@ PixImage перетворює будь-яке зображення на моза
 - Власні символи (літери, цифри, будь-які знаки) і 24 геометричні фігури: коло, квадрат, трикутник, зірка, кільце, хрест, квітка, мішень, шеврони та інші
 - Кольоровий або чорно-білий результат
 - Розташування **Випадково** (з регулюванням щільності) або **Сітка** (клітинки як пікселі, з відступом; деякі елементи можуть займати блоки 2×2, 3×3 і більше)
+- Режим **ASCII**: сітка моноширинних символів ` .:-=+*#%@`, дібраних за яскравістю
 - Мінімальний і максимальний розмір елементів, макс. розмір результату (довша сторона), випадковий поворот
 - Фон: готові кольори, свій колір або прозорий
 - Прогрес генерації в реальному часі та кнопка зупинки
