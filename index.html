@@ -740,7 +740,7 @@ function frameControls() {
   if (busy && !fpsList.hidden) openFps(false);
   $('fpsBtn').setAttribute('aria-label', `${t('fpsLabel')}: ${$('fps').value} FPS`);
   $('play').disabled = busy || frames.length < 2;
-  $('delFrame').disabled = busy || frames.length < 2;
+  $('delFrame').disabled = $('saveShow').disabled = busy || frames.length < 2;
   $('play').setAttribute('aria-label', t(playing ? 'pause' : 'play'));
   $('playIcon').toggleAttribute('hidden', !!playing); $('pauseIcon').toggleAttribute('hidden', !playing);
 }
