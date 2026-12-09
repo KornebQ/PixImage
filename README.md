@@ -25,7 +25,7 @@ Each element takes the color of the image beneath it, so together they rebuild t
 - Aspect ratio: original, 9:16 for Stories, Reels and TikTok, 4:5 and 1:1 for posts, 16:9 for YouTube (the photo is cropped from the center)
 - Slideshow: "+" adds a new frame generated from the current photo (use Replace to give it another photo), play frames at a chosen FPS, duplicate or delete frames and save the slideshow as a video
 
-  ![Slideshow in PixImage](docs/slideshow.gif)
+  ![Slideshow in PixImage](docs/slideshow-v2.gif)
 
 - Interface in English and Ukrainian
 
@@ -73,7 +73,7 @@ PixImage перетворює будь-яке зображення на моза
 - Співвідношення сторін: оригінал, 9:16 для сторіс, Reels і TikTok, 4:5 та 1:1 для постів, 16:9 для YouTube (фото обрізається від центру)
 - Слайдшоу: «+» додає новий кадр, згенерований із поточного фото (через «Замінити» можна дати йому інше фото), відтворюйте кадри із потрібним FPS, дублюйте чи видаляйте кадри та збережіть слайдшоу у відео
 
-  ![Слайдшоу в PixImage](docs/slideshow.gif)
+  ![Слайдшоу в PixImage](docs/slideshow-v2.gif)
 
 - Інтерфейс англійською та українською
 
