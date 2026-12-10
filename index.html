@@ -713,6 +713,8 @@ function generate() {
 // zoom with the mouse wheel towards the cursor, drag to pan, double-click to reset
 let zoom = 1, tx = 0, ty = 0, drag = null;
 const stage = document.querySelector('.stage');
+const mobile = matchMedia('(max-width: 899px)'); // same breakpoint as the mobile CSS: no zoom there
+mobile.addEventListener('change', () => { if (mobile.matches) resetZoom(); });
 function applyZoom() {
   out.style.transform = zoom === 1 ? '' : `translate(${tx}px, ${ty}px) scale(${zoom})`;
   stage.classList.toggle('zoomed', zoom > 1);
@@ -721,7 +723,7 @@ function applyZoom() {
 }
 function resetZoom() { zoom = 1; tx = ty = 0; applyZoom(); }
 stage.addEventListener('wheel', e => {
-  if (out.hidden) return;
+  if (out.hidden || mobile.matches) return; // let the page scroll normally
   e.preventDefault();
   const r = out.getBoundingClientRect();
   const px = (e.clientX - r.left) / zoom, py = (e.clientY - r.top) / zoom; // cursor point in unzoomed canvas coords
