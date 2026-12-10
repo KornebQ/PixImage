@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PixImage — pictures made of symbols</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23B6FF1A'/%3E%3Ccircle cx='11' cy='11' r='3.5' fill='%230E0F13'/%3E%3Crect x='17.5' y='7.5' width='7' height='7' rx='1.5' fill='%230E0F13'/%3E%3Cpath d='M11 17.5l4 7H7z' fill='%230E0F13'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,7 +33,7 @@
   .lang { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--field); border: 1px solid var(--field-line); }
   .lang button { height: 30px; min-width: 38px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-weight: 600; font-size: 12px; }
   .lang button[aria-pressed="true"] { background: #25330A; color: #E6FFB0; }
-  .btn-ghost { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--acid); background: #25330A; color: #E6FFB0; font-weight: 500; transition: background .15s; }
+  .btn-ghost { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--acid); background: #25330A; color: #E6FFB0; font-weight: 500; white-space: nowrap; transition: background .15s; }
   .btn-ghost:not(:disabled):hover { background: #33470D; }
 
   .layout { display: flex; flex-wrap: wrap; gap: 24px; padding: 24px 28px; align-items: flex-start; }
@@ -119,7 +119,7 @@
   .dd-list li[aria-selected="true"] { color: var(--acid); }
   .dd-list li:hover, .dd-list li.active { background: var(--acid); color: #0E0F13; }
   #saveShow { justify-self: end; }
-  .thumbs { display: flex; gap: 8px; justify-content: safe center; overflow-x: auto; padding: 2px; scrollbar-width: thin; scrollbar-color: #343846 transparent; }
+  .thumbs { position: relative; display: flex; gap: 8px; justify-content: safe center; overflow-x: auto; padding: 2px; scrollbar-width: thin; scrollbar-color: #343846 transparent; }
   .thumbs button { flex: none; height: 58px; padding: 0; border: 2px solid var(--field-line); border-radius: 8px; background: var(--field); overflow: hidden; }
   .thumbs button[draggable="true"] { cursor: grab; }
   .thumbs button[aria-current="true"] { border-color: var(--acid); box-shadow: 0 0 0 3px rgba(182,255,26,.2); }
@@ -140,6 +140,20 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   @keyframes pulse { 50% { opacity: .45; } }
   [hidden] { display: none !important; }
+
+  /* Phone and tablet: settings, then the result, one column; Generate is pinned to the bottom of the screen */
+  @media (max-width: 899px) {
+    .layout { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 14px; padding: 12px 12px calc(88px + env(safe-area-inset-bottom)); }
+    aside { flex: none; max-width: none; }
+    main { flex: none; border-radius: 16px; }
+    .actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(11,13,10,.86); backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+    .stage { padding: 12px; }
+    .zoom { right: 22px; top: 22px; }
+    .frames { padding: 12px; }
+    .bar-top { padding: 10px 12px; }
+    .bar-top > div { flex-wrap: wrap; gap: 8px; }
+  }
 
   /* Desktop: the page itself never scrolls; only the settings sidebar does, the result fits the window. */
   @media (min-width: 900px) {
@@ -794,7 +808,8 @@ function renderFrames() {
     };
     return b;
   }));
-  $('thumbs').children[shown]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  const th = $('thumbs').children[shown], box = $('thumbs'); // scroll only the strip, never the page (phones)
+  if (th) box.scrollLeft = Math.min(Math.max(box.scrollLeft, th.offsetLeft + th.offsetWidth - box.clientWidth), th.offsetLeft);
   frameControls();
 }
 function frameControls() {
